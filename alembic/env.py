@@ -7,6 +7,10 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
+import asyncio
+import sys
+
+
 import models  # noqa: F401
 from config import settings
 from database import Base
@@ -81,10 +85,17 @@ async def run_async_migrations() -> None:
     await connectable.dispose()
 
 
+
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
+    if sys.platform == "win32":
+        asyncio.run(
+            run_async_migrations(),
+            loop_factory=asyncio.SelectorEventLoop,
+        )
+    else:
+        asyncio.run(run_async_migrations())
 
-    asyncio.run(run_async_migrations())
 
 
 if context.is_offline_mode():
